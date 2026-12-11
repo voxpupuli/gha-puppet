@@ -222,8 +222,12 @@ A 'fine grained access token' from such an account needs to be provided to to `g
 
 The token needs permissions on the correct GitHub namespace, the correct repository and:
 
-* Read and Write access to code and pull requests
-* Read access to metadata
+| Permission | Access |
+|------------|--------|
+| Contents | RW |
+| Issues | RO |
+| Metadata | RO |
+| Pull Requests | RW |
 
 An organisation admin needs to approve the requested token (settings -> Personal access tokens -> Pending requests).
 

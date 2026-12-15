@@ -34,6 +34,11 @@ on:
         default: container_podman
         required: false
         type: string
+      beaker_box_url:
+        description: Optional box_url for FreeBSD vagrant_libvirt jobs. Use %{release} for the FreeBSD release.
+        default: ''
+        required: false
+        type: string
       install_vagrant_dependencies:
         description: When true and beaker_hypervisor==vagrant_libvirt, we will install vagrant + libvirt
         default: true
@@ -148,8 +153,14 @@ jobs:
         if: ${{ inputs.rubocop }}
       - name: Setup Test Matrix
         id: get-outputs
-        run: bundle exec metadata2gha --domain ${{ inputs.domain }} --beaker-facter "${{ inputs.beaker_facter }}" --beaker-hosts "${{ inputs.beaker_hosts }}" ${COLLECTION:+--collection "${COLLECTION}"}
+        run: |
+          box_url_args=()
+          if [ -n "${BEAKER_BOX_URL}" ]; then
+            box_url_args=(--beaker-box-url "${BEAKER_BOX_URL}")
+          fi
+          bundle exec metadata2gha --domain ${{ inputs.domain }} --beaker-hypervisor "${{ inputs.beaker_hypervisor }}" --beaker-facter "${{ inputs.beaker_facter }}" --beaker-hosts "${{ inputs.beaker_hosts }}" "${box_url_args[@]}" ${COLLECTION:+--collection "${COLLECTION}"}
         env:
+          BEAKER_BOX_URL: ${{ inputs.beaker_box_url }}
           COLLECTION: ${{ inputs.beaker_collection }}
 
   unit:

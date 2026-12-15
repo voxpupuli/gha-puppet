@@ -19,6 +19,10 @@ on:
         default: '.'
         required: false
         type: string
+      module_repository:
+        description: The Puppet module repository to check out. Defaults to the caller's repository.
+        required: false
+        type: string
       cache-version:
         description: The cache version to pass to setup-ruby
         default: '0'
@@ -127,6 +131,8 @@ jobs:
       BEAKER_STAGING_VERSION: ${{ inputs.beaker_staging_version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.module_repository || github.repository }}
       - name: install additional packages
         if: ${{ inputs.additional_packages != '' }}
         run: |
@@ -170,6 +176,8 @@ jobs:
     name: ${{ matrix.puppet }} (Ruby ${{ matrix.ruby }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.module_repository || github.repository }}
       - name: install additional packages
         if: ${{ inputs.additional_packages != '' }}
         run: |
@@ -204,6 +212,8 @@ jobs:
     name: "${{ matrix.name }}"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ inputs.module_repository || github.repository }}
       - name: disable apparmor
         if: ${{ inputs.disable_apparmor }}
         run: |
@@ -222,11 +232,7 @@ jobs:
           echo "DOCKER_HOST=unix:///run/user/$(id -u)/podman/podman.sock" >> "$GITHUB_ENV"
       - name: Setup libvirt for Vagrant
         if: ${{ inputs.beaker_hypervisor == 'vagrant_libvirt' && inputs.install_vagrant_dependencies == true }}
-        run: |
-          sudo add-apt-repository ppa:evgeni/vagrant
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends vagrant vagrant-libvirt libvirt-daemon-system libvirt-daemon qemu-system-x86 qemu-utils dnsmasq
-          sudo chmod 666 /var/run/libvirt/libvirt-sock
+        uses: voxpupuli/setup-vagrant@512358517cfefbb3d23ed9f28e3f1801f4fe1d28 # v0
       - name: Setup ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:

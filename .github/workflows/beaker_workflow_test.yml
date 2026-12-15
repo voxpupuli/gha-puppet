@@ -1,0 +1,50 @@
+---
+name: Test beaker.yml
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/beaker.yml'
+      - '.github/workflows/beaker_workflow_test.yml'
+
+concurrency:
+  group: ${{ github.ref_name }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  test-podman:
+    name: Beaker with podman
+    uses: ./.github/workflows/beaker.yml
+    with:
+      module_repository: voxpupuli/puppet-example
+      beaker_hypervisor: container_podman
+      beaker_collection: openvox9
+  test-libvirt:
+    name: Beaker with Vagrant & Libvirt
+    uses: ./.github/workflows/beaker.yml
+    with:
+      module_repository: voxpupuli/puppet-swap_file
+      beaker_hypervisor: vagrant_libvirt
+      beaker_collection: openvox9
+
+  test-docker:
+    name: Beaker with Docker
+    uses: ./.github/workflows/beaker.yml
+    with:
+      module_repository: voxpupuli/puppet-augeasproviders_sysctl
+      beaker_hypervisor: docker
+      beaker_collection: openvox9
+
+  tests:
+    if: always()
+    needs:
+      - test-podman
+      - test-libvirt
+      - test-docker
+    runs-on: ubuntu-24.04
+    name: Test suite
+    steps:
+      - name: Decide whether the needed jobs succeeded or failed
+        uses: re-actors/alls-green@05ac9388f0aebcb5727afa17fcccfecd6f8ec5fe # v1.2.2
+        with:
+          jobs: ${{ toJSON(needs) }}

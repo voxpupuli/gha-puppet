@@ -223,9 +223,23 @@ jobs:
       - name: Setup libvirt for Vagrant
         if: ${{ inputs.beaker_hypervisor == 'vagrant_libvirt' && inputs.install_vagrant_dependencies == true }}
         run: |
-          sudo add-apt-repository ppa:evgeni/vagrant
+          # Vagrant 2.3.7 from ppa:evgeni/vagrant cannot select the
+          # architecture from a multi-architecture box catalog. On x86_64
+          # runners it downloads the ARM64 box, which never boots, so
+          # vagrant-libvirt waits 15 minutes for an IP address and fails.
+          # Use HashiCorp's Vagrant 2.4, which is architecture-aware.
+          deb="$RUNNER_TEMP/vagrant_2.4.9-1_amd64.deb"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://releases.hashicorp.com/vagrant/2.4.9/vagrant_2.4.9-1_amd64.deb \
+            -o "$deb"
+          hash=42d830d05e6e9e647f8a5c854d9f5295e319dac74edd37d54b97b4f29cbbd70d
+          echo "$hash  $deb" | sha256sum --check
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends vagrant vagrant-libvirt libvirt-daemon-system libvirt-daemon qemu-system-x86 qemu-utils dnsmasq
+          sudo apt-get install -y --no-install-recommends "$deb" \
+            acl build-essential pkg-config libvirt-dev libxml2-dev \
+            libxslt1-dev zlib1g-dev libvirt-daemon-system libvirt-clients \
+            qemu-system-x86 qemu-utils dnsmasq ebtables
+          vagrant plugin install vagrant-libvirt --plugin-version 0.12.2
           sudo chmod 666 /var/run/libvirt/libvirt-sock
       - name: Setup ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0

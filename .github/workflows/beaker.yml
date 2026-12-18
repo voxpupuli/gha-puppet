@@ -39,6 +39,11 @@ on:
         default: true
         required: false
         type: boolean
+      install_lima_dependencies:
+        description: lima is a qemu wrapper to provide VM setup. It is VoxPupulis designated successor of Vagrant
+        default: true
+        required: false
+        type: boolean
       beaker_facter:
         description: Expand the Beaker matrix based on a fact
         default: 'false'
@@ -227,6 +232,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends vagrant vagrant-libvirt libvirt-daemon-system libvirt-daemon qemu-system-x86 qemu-utils dnsmasq
           sudo chmod 666 /var/run/libvirt/libvirt-sock
+      - name: Setup lima-vm qemu wrapper
+        if: ${{ inputs.beaker_hypervisor == 'lima' && inputs.install_lima_dependencies == true }}
+        uses: lima-vm/lima-actions/setup@55627e31b78637bf254a8b2a14da8ea7d12564e5 # v1.1.0
+        id: lima-actions-setup
       - name: Setup ruby
         uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:

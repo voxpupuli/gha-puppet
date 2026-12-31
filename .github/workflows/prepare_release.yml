@@ -58,7 +58,7 @@ jobs:
       run:
         working-directory: ${{ inputs.working-directory }}
     name: 'Prepare Release'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: github.repository_owner == inputs.allowed_owner
     steps:
       - name: Checkout repository

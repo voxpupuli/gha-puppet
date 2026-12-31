@@ -31,17 +31,17 @@ on:
         type: string
       unit_runs_on:
         description: the runner group used for unit jobs run on
-        default: ubuntu-24.04
+        default: ubuntu-26.04
         required: false
         type: string
       setup_matrix_runs_on:
         description: the runner group used for the matrix generation and static code validation
-        default: ubuntu-24.04
+        default: ubuntu-26.04
         required: false
         type: string
       test_suite_validate_runs_on:
         description: the runner group used for our validation job
-        default: ubuntu-24.04
+        default: ubuntu-26.04
         required: false
         type: string
 

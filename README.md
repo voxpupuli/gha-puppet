@@ -177,6 +177,9 @@ jobs:
     uses: voxpupuli/gha-puppet/.github/workflows/beaker.yml@v1
 ```
 
+By default, the workflow tests the calling repository. Set the optional
+`module_repository` input to test another public Puppet module repository instead.
+
 ### Install additional packages
 
 The basic and the beaker workflow support the `additional_packages` input string.

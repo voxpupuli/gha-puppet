@@ -1,0 +1,56 @@
+---
+name: Test beaker.yml
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/beaker.yml'
+      - '.github/workflows/beaker_workflow_test.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref_name }}-${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  test-podman:
+    name: Beaker with podman
+    uses: ./.github/workflows/beaker.yml
+    with:
+      beaker_collection: openvox9
+      beaker_hypervisor: container_podman
+      module_repository: voxpupuli/puppet-example
+
+  test-libvirt:
+    name: Beaker with Vagrant & Libvirt
+    uses: ./.github/workflows/beaker.yml
+    with:
+      beaker_collection: openvox9
+      beaker_facter: 'memory.system.total:TotalMemory:300 MiB'
+      beaker_hypervisor: vagrant_libvirt
+      module_repository: voxpupuli/puppet-swap_file
+
+  test-docker:
+    name: Beaker with Docker
+    uses: ./.github/workflows/beaker.yml
+    with:
+      additional_packages: 'libaugeas-dev augeas-tools'
+      beaker_collection: openvox9
+      beaker_hypervisor: docker
+      module_repository: voxpupuli/puppet-augeasproviders_sysctl
+
+  tests:
+    if: always()
+    needs:
+      - test-podman
+      - test-libvirt
+      - test-docker
+    runs-on: ubuntu-24.04
+    name: Test suite
+    steps:
+      - name: Decide whether the needed jobs succeeded or failed
+        uses: re-actors/alls-green@05ac9388f0aebcb5727afa17fcccfecd6f8ec5fe # v1.2.2
+        with:
+          jobs: ${{ toJSON(needs) }}

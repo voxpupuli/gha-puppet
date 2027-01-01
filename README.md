@@ -177,6 +177,19 @@ jobs:
     uses: voxpupuli/gha-puppet/.github/workflows/beaker.yml@v1
 ```
 
+FreeBSD jobs use `vagrant_libvirt` and require a hosted box. Set both
+inputs; `%{release}` is replaced by the FreeBSD release:
+
+```yaml
+jobs:
+  puppet:
+    name: Puppet
+    uses: voxpupuli/gha-puppet/.github/workflows/beaker.yml@v1
+    with:
+      beaker_hypervisor: vagrant_libvirt
+      beaker_box_url: 'https://example.com/boxes/freebsd%{release}.box'
+```
+
 ### Install additional packages
 
 The basic and the beaker workflow support the `additional_packages` input string.

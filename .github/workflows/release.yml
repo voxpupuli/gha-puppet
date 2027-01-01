@@ -31,7 +31,7 @@ jobs:
       run:
         working-directory: ${{ inputs.working-directory }}
     name: 'Puppet Forge'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # `environment` enables better auditing and fine grained permissions
     # https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments
     environment: release

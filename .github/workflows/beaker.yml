@@ -210,6 +210,8 @@ jobs:
           # https://bugs.launchpad.net/ubuntu/+source/apparmor/+bug/2093797
           sudo aa-teardown || true
           sudo systemctl disable --now apparmor.service
+          # Without AppArmor profiles, Ubuntu 26.04 denies user namespaces to rootless podman
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: install additional packages
         if: ${{ inputs.additional_packages != '' }}
         run: |
